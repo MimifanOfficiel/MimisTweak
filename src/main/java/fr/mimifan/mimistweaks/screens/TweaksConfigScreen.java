@@ -69,6 +69,7 @@ public class TweaksConfigScreen extends Screen {
                 case MACROS          -> TweaksClientSettings.KEY_UNBOUND;
                 case XRAY            -> TweaksClientSettings.getXRayKeyCode();
                 case TARGET_INFO     -> TweaksClientSettings.getTargetInfoKeyCode();
+                case MAP             -> TweaksClientSettings.getMinimapKeyCode();
             };
         }
 
@@ -85,6 +86,7 @@ public class TweaksConfigScreen extends Screen {
                 case MACROS          -> { }
                 case XRAY            -> TweaksClientSettings.setXRayKeyCode(code);
                 case TARGET_INFO     -> TweaksClientSettings.setTargetInfoKeyCode(code);
+                case MAP             -> TweaksClientSettings.setMinimapKeyCode(code);
             }
         }
 
@@ -168,6 +170,11 @@ public class TweaksConfigScreen extends Screen {
     private boolean pendingTargetInfoShowModName = TweaksClientSettings.isTargetInfoShowModName();
     private boolean pendingTargetInfoShowHealth = TweaksClientSettings.isTargetInfoShowHealth();
     private boolean pendingTargetInfoShowPlayerEquipment = TweaksClientSettings.isTargetInfoShowPlayerEquipment();
+
+    private int     pendingMinimapDisplaySize   = TweaksClientSettings.getMinimapDisplaySize();
+    private int     pendingMinimapChunkRadius   = TweaksClientSettings.getMinimapChunkRadius();
+    private boolean pendingMinimapShowChunkGrid = TweaksClientSettings.isMinimapShowChunkGrid();
+    private boolean pendingMinimapShowCardinals = TweaksClientSettings.isMinimapShowCardinals();
 
     public TweaksConfigScreen(Screen parent) {
         super(Component.translatable("screen.mimistweaks.autofishing.title"));
@@ -359,6 +366,24 @@ public class TweaksConfigScreen extends Screen {
                                 applyPendingValues();
                             })));
             panel.tweaks.add(targetInfo);
+
+            TweakEntry minimap = new TweakEntry(TweaksClient.Tweak.MAP, "screen.mimistweaks.tweak.minimap");
+            minimap.expanded = TweaksClientSettings.getTweakExpanded(TweaksClient.Tweak.MAP);
+            minimap.widgets.add(addRenderableWidget(new MinimapSizeSlider(0, 0, 200, WIDGET_HEIGHT)));
+            minimap.widgets.add(addRenderableWidget(new MinimapChunkRadiusSlider(0, 0, 200, WIDGET_HEIGHT)));
+            minimap.widgets.add(addRenderableWidget(CycleButton.onOffBuilder(pendingMinimapShowChunkGrid)
+                    .create(0, 0, 200, WIDGET_HEIGHT, Component.translatable("screen.mimistweaks.minimap.show_chunk_grid"),
+                            (button, value) -> {
+                                pendingMinimapShowChunkGrid = value;
+                                applyPendingValues();
+                            })));
+            minimap.widgets.add(addRenderableWidget(CycleButton.onOffBuilder(pendingMinimapShowCardinals)
+                    .create(0, 0, 200, WIDGET_HEIGHT, Component.translatable("screen.mimistweaks.minimap.show_cardinals"),
+                            (button, value) -> {
+                                pendingMinimapShowCardinals = value;
+                                applyPendingValues();
+                            })));
+            panel.tweaks.add(minimap);
         } else {
             panel.placeholders.add(Component.translatable("screen.mimistweaks.combat.placeholder"));
             panel.placeholders.add(Component.translatable("screen.mimistweaks.combat.placeholder2"));
@@ -461,6 +486,11 @@ public class TweaksConfigScreen extends Screen {
         TweaksClientSettings.setTargetInfoShowModName(pendingTargetInfoShowModName);
         TweaksClientSettings.setTargetInfoShowHealth(pendingTargetInfoShowHealth);
         TweaksClientSettings.setTargetInfoShowPlayerEquipment(pendingTargetInfoShowPlayerEquipment);
+
+        TweaksClientSettings.setMinimapDisplaySize(pendingMinimapDisplaySize);
+        TweaksClientSettings.setMinimapChunkRadius(pendingMinimapChunkRadius);
+        TweaksClientSettings.setMinimapShowChunkGrid(pendingMinimapShowChunkGrid);
+        TweaksClientSettings.setMinimapShowCardinals(pendingMinimapShowCardinals);
 
         ConfigPersistence.save();
     }
@@ -971,6 +1001,48 @@ public class TweaksConfigScreen extends Screen {
         @Override
         protected void applyValue() {
             pendingTargetInfoBackgroundOpacity = Mth.clamp((int) Math.round((MAX - MIN) * this.value), MIN, MAX);
+            updateMessage();
+        }
+    }
+
+    private final class MinimapSizeSlider extends AbstractSliderButton {
+        private static final int MIN = 64;
+        private static final int MAX = 256;
+
+        private MinimapSizeSlider(int x, int y, int width, int height) {
+            super(x, y, width, height, Component.empty(), (double) (pendingMinimapDisplaySize - MIN) / (double) (MAX - MIN));
+            updateMessage();
+        }
+
+        @Override
+        protected void updateMessage() {
+            this.setMessage(Component.translatable("screen.mimistweaks.minimap.size", pendingMinimapDisplaySize));
+        }
+
+        @Override
+        protected void applyValue() {
+            pendingMinimapDisplaySize = Mth.clamp((int) Math.round(MIN + (MAX - MIN) * this.value), MIN, MAX);
+            updateMessage();
+        }
+    }
+
+    private final class MinimapChunkRadiusSlider extends AbstractSliderButton {
+        private static final int MIN = 3;
+        private static final int MAX = 12;
+
+        private MinimapChunkRadiusSlider(int x, int y, int width, int height) {
+            super(x, y, width, height, Component.empty(), (double) (pendingMinimapChunkRadius - MIN) / (double) (MAX - MIN));
+            updateMessage();
+        }
+
+        @Override
+        protected void updateMessage() {
+            this.setMessage(Component.translatable("screen.mimistweaks.minimap.chunk_radius", pendingMinimapChunkRadius));
+        }
+
+        @Override
+        protected void applyValue() {
+            pendingMinimapChunkRadius = Mth.clamp((int) Math.round(MIN + (MAX - MIN) * this.value), MIN, MAX);
             updateMessage();
         }
     }

@@ -9,6 +9,7 @@ import fr.mimifan.mimistweaks.client.tweaks.FullbrightTweak;
 import fr.mimifan.mimistweaks.client.tweaks.FreecamTweak;
 import fr.mimifan.mimistweaks.client.tweaks.InventorySortTweak;
 import fr.mimifan.mimistweaks.client.tweaks.InventoryMouseTweaksTweak;
+import fr.mimifan.mimistweaks.client.tweaks.MinimapTweak;
 import fr.mimifan.mimistweaks.client.tweaks.TargetInfoTweak;
 import fr.mimifan.mimistweaks.client.tweaks.XRayTweak;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -39,7 +40,7 @@ import java.util.Set;
 @EventBusSubscriber(modid = MimisTweaks.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class TweaksClient {
 
-    public enum Tweak { AUTO_FISHING, AUTO_CLICK, AUTO_TOOL, FREECAM, ZOOM, FULLBRIGHT, SORT_INVENTORY, MOUSE_TWEAKS, MACROS, XRAY, TARGET_INFO }
+    public enum Tweak { AUTO_FISHING, AUTO_CLICK, AUTO_TOOL, FREECAM, ZOOM, FULLBRIGHT, SORT_INVENTORY, MOUSE_TWEAKS, MACROS, XRAY, TARGET_INFO, MAP }
 
     private static final AutoFishingTweak AUTO_FISHING = new AutoFishingTweak();
     private static final AutoClickTweak AUTO_CLICK = new AutoClickTweak();
@@ -51,6 +52,7 @@ public final class TweaksClient {
     private static final InventoryMouseTweaksTweak MOUSE_TWEAKS = new InventoryMouseTweaksTweak();
     private static final XRayTweak XRAY_TWEAK = new XRayTweak();
     private static final TargetInfoTweak TARGET_INFO_TWEAK = new TargetInfoTweak();
+    private static final MinimapTweak MAP_TWEAK = new MinimapTweak();
 
     private static final Set<Integer> prevDownKeys = new HashSet<>();
     private static boolean listenersRegistered = false;
@@ -62,6 +64,7 @@ public final class TweaksClient {
         ConfigPersistence.load();
         TweaksClientSettings.setConfigKeyCode(MimisKeybinds.getConfigKeyCode());
         TARGET_INFO_TWEAK.syncEnabledFromSettings();
+        MAP_TWEAK.syncEnabledFromSettings();
         if (!listenersRegistered) {
             NeoForge.EVENT_BUS.addListener(TweaksClient::onClientTick);
             NeoForge.EVENT_BUS.addListener(TweaksClient::onMouseScroll);
@@ -84,6 +87,7 @@ public final class TweaksClient {
             case MACROS          -> true;
             case XRAY            -> XRAY_TWEAK.isEnabled();
             case TARGET_INFO     -> TARGET_INFO_TWEAK.isEnabled();
+            case MAP             -> MAP_TWEAK.isEnabled();
         };
     }
 
@@ -106,6 +110,7 @@ public final class TweaksClient {
             case MACROS         -> { /* config-only module */ }
             case XRAY           -> XRAY_TWEAK.setEnabled(enabled, player, mc);
             case TARGET_INFO    -> TARGET_INFO_TWEAK.setEnabled(enabled, player, mc);
+            case MAP            -> MAP_TWEAK.setEnabled(enabled, player, mc);
         }
     }
 
@@ -200,6 +205,10 @@ public final class TweaksClient {
                 TARGET_INFO_TWEAK.setEnabled(!TARGET_INFO_TWEAK.isEnabled(), player, mc);
             }
 
+            if (consumeKeyPress(TweaksClientSettings.getMinimapKeyCode())) {
+                MAP_TWEAK.setEnabled(!MAP_TWEAK.isEnabled(), player, mc);
+            }
+
             if (SORT_INVENTORY_TWEAK.isEnabled()
                     && consumeKeyPress(TweaksClientSettings.getSortKeyCode())) {
                 triggerPlayerSort();
@@ -218,6 +227,7 @@ public final class TweaksClient {
         XRAY_TWEAK.onClientTick(mc, player);
         SORT_INVENTORY_TWEAK.onClientTick(mc, player);
         TARGET_INFO_TWEAK.onClientTick(mc, player);
+        MAP_TWEAK.onClientTick(mc, player);
     }
 
     private static void onMouseScroll(InputEvent.MouseScrollingEvent event) {
@@ -236,6 +246,7 @@ public final class TweaksClient {
 
     private static void onRenderGui(RenderGuiEvent.Post event) {
         TARGET_INFO_TWEAK.onRenderGui(event.getGuiGraphics(), Minecraft.getInstance());
+        MAP_TWEAK.onRenderGui(event.getGuiGraphics(), Minecraft.getInstance());
     }
 
     private static boolean consumeKeyPress(int keyCode) {
@@ -264,6 +275,7 @@ public final class TweaksClient {
         syncTrackedKeyState(TweaksClientSettings.getSortKeyCode());
         syncTrackedKeyState(TweaksClientSettings.getZoomKeyCode());
         syncTrackedKeyState(TweaksClientSettings.getTargetInfoKeyCode());
+        syncTrackedKeyState(TweaksClientSettings.getMinimapKeyCode());
         for (TweaksClientSettings.MacroEntry macro : TweaksClientSettings.getMacros()) {
             syncTrackedKeyState(macro.getKeyCode());
         }

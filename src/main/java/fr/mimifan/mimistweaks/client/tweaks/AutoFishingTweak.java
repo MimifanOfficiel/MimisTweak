@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.Items;
 
@@ -126,7 +127,10 @@ public final class AutoFishingTweak implements ClientTweak {
             return false;
         }
         assert mc.gameMode != null;
-        mc.gameMode.useItem(player, InteractionHand.MAIN_HAND);
+        InteractionResult result = mc.gameMode.useItem(player, InteractionHand.MAIN_HAND);
+        if (result.shouldSwing()) {
+            player.swing(InteractionHand.MAIN_HAND);
+        }
         return true;
     }
 }

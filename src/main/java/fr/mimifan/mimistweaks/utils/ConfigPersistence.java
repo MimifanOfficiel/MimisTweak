@@ -89,6 +89,13 @@ public final class ConfigPersistence {
         JsonArray xrayBlocks = new JsonArray();
         for (String id : XRayBlockList.getVisibleIds()) xrayBlocks.add(id);
         obj.add("xrayVisibleBlocks", xrayBlocks);
+        // Minimap
+        obj.addProperty("minimapEnabled",       TweaksClientSettings.isMinimapEnabled());
+        obj.addProperty("minimapKeyCode",        TweaksClientSettings.getMinimapKeyCode());
+        obj.addProperty("minimapDisplaySize",    TweaksClientSettings.getMinimapDisplaySize());
+        obj.addProperty("minimapChunkRadius",    TweaksClientSettings.getMinimapChunkRadius());
+        obj.addProperty("minimapShowChunkGrid",  TweaksClientSettings.isMinimapShowChunkGrid());
+        obj.addProperty("minimapShowCardinals",  TweaksClientSettings.isMinimapShowCardinals());
         // Tweak expanded states
         JsonObject expandedObj = new JsonObject();
         for (TweaksClient.Tweak tweak : TweaksClient.Tweak.values()) {
@@ -109,7 +116,11 @@ public final class ConfigPersistence {
         Path path = getConfigPath();
         if (!Files.exists(path)) return;
         try {
-            JsonObject obj = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
+            String raw = Files.readString(path).strip();
+            if (raw.isEmpty()) return;
+            JsonElement parsed = JsonParser.parseString(raw);
+            if (!parsed.isJsonObject()) return;
+            JsonObject obj = parsed.getAsJsonObject();
             if (obj.has("biteDropThreshold"))          TweaksClientSettings.setBiteDropThreshold(obj.get("biteDropThreshold").getAsDouble());
             if (obj.has("reelInDelayMs"))               TweaksClientSettings.setReelInDelayMs(obj.get("reelInDelayMs").getAsInt());
             if (obj.has("recastDelayTicks"))            TweaksClientSettings.setRecastDelayTicks(obj.get("recastDelayTicks").getAsInt());
@@ -175,6 +186,13 @@ public final class ConfigPersistence {
                     XRayBlockList.setVisible(el.getAsString(), true);
                 }
             }
+            // Minimap
+            if (obj.has("minimapEnabled"))      TweaksClientSettings.setMinimapEnabled(obj.get("minimapEnabled").getAsBoolean());
+            if (obj.has("minimapKeyCode"))       TweaksClientSettings.setMinimapKeyCode(obj.get("minimapKeyCode").getAsInt());
+            if (obj.has("minimapDisplaySize"))   TweaksClientSettings.setMinimapDisplaySize(obj.get("minimapDisplaySize").getAsInt());
+            if (obj.has("minimapChunkRadius"))   TweaksClientSettings.setMinimapChunkRadius(obj.get("minimapChunkRadius").getAsInt());
+            if (obj.has("minimapShowChunkGrid")) TweaksClientSettings.setMinimapShowChunkGrid(obj.get("minimapShowChunkGrid").getAsBoolean());
+            if (obj.has("minimapShowCardinals")) TweaksClientSettings.setMinimapShowCardinals(obj.get("minimapShowCardinals").getAsBoolean());
             if (obj.has("tweakExpanded")) {
                 JsonObject expandedObj = obj.getAsJsonObject("tweakExpanded");
                 for (TweaksClient.Tweak tweak : TweaksClient.Tweak.values()) {

@@ -150,5 +150,13 @@
   "screen.mimistweaks.targetinfo.background_opacity": "Opacite du fond : %s",
   "screen.mimistweaks.targetinfo.show_mod": "Afficher le mod d'origine",
   "screen.mimistweaks.targetinfo.show_health": "Afficher les PV",
-  "screen.mimistweaks.targetinfo.show_player_equipment": "Afficher equipement joueur"
+  "screen.mimistweaks.targetinfo.show_player_equipment": "Afficher equipement joueur",
+
+  "screen.mimistweaks.tweak.minimap": "Minimap",
+  "message.mimistweaks.minimap.enabled": "Minimap : ACTIVÉE",
+  "message.mimistweaks.minimap.disabled": "Minimap : DÉSACTIVÉE",
+  "screen.mimistweaks.minimap.size": "Taille affichage : %s px",
+   "screen.mimistweaks.minimap.chunk_radius": "Rayon des chunks : %s (3-12)",
+  "screen.mimistweaks.minimap.show_chunk_grid": "Afficher la grille de chunks",
+  "screen.mimistweaks.minimap.show_cardinals": "Afficher les points cardinaux"
 }

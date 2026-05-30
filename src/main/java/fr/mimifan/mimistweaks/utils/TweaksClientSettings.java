@@ -340,6 +340,27 @@ public final class TweaksClientSettings {
     public static int getXRayKeyCode()           { return xrayKeyCode; }
     public static void setXRayKeyCode(int v)     { xrayKeyCode = sanitizeKeyCode(v); }
 
+    // ── Minimap ──────────────────────────────────────────────────────────────
+    private static boolean minimapEnabled          = true;
+    private static int     minimapKeyCode          = KEY_UNBOUND;
+    private static int     minimapDisplaySize      = 128;   // pixels on screen
+    private static int     minimapChunkRadius      = 7;     // chunks radius (3-12)
+    private static boolean minimapShowChunkGrid    = true;
+    private static boolean minimapShowCardinals    = true;
+
+    public static boolean isMinimapEnabled()                    { return minimapEnabled; }
+    public static void    setMinimapEnabled(boolean v)          { minimapEnabled = v; }
+    public static int     getMinimapKeyCode()                   { return minimapKeyCode; }
+    public static void    setMinimapKeyCode(int v)              { minimapKeyCode = sanitizeKeyCode(v); }
+    public static int     getMinimapDisplaySize()               { return minimapDisplaySize; }
+    public static void    setMinimapDisplaySize(int v)          { minimapDisplaySize = Mth.clamp(v, 64, 256); }
+    public static int     getMinimapChunkRadius()               { return minimapChunkRadius; }
+    public static void    setMinimapChunkRadius(int v)          { minimapChunkRadius = Mth.clamp(v, 3, 12); }
+    public static boolean isMinimapShowChunkGrid()              { return minimapShowChunkGrid; }
+    public static void    setMinimapShowChunkGrid(boolean v)    { minimapShowChunkGrid = v; }
+    public static boolean isMinimapShowCardinals()              { return minimapShowCardinals; }
+    public static void    setMinimapShowCardinals(boolean v)    { minimapShowCardinals = v; }
+
     // ── Tweak expanded state ──────────────────────────────────────────────────
     private static final Map<TweaksClient.Tweak, Boolean> tweakExpanded = new EnumMap<>(TweaksClient.Tweak.class);
 

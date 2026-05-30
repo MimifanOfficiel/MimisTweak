@@ -150,5 +150,13 @@
   "screen.mimistweaks.targetinfo.background_opacity": "Background opacity: %s",
   "screen.mimistweaks.targetinfo.show_mod": "Show mod name",
   "screen.mimistweaks.targetinfo.show_health": "Show health",
-  "screen.mimistweaks.targetinfo.show_player_equipment": "Show player equipment"
+  "screen.mimistweaks.targetinfo.show_player_equipment": "Show player equipment",
+
+  "screen.mimistweaks.tweak.minimap": "Minimap",
+  "message.mimistweaks.minimap.enabled": "Minimap: ON",
+  "message.mimistweaks.minimap.disabled": "Minimap: OFF",
+   "screen.mimistweaks.minimap.size": "Display size: %s px",
+   "screen.mimistweaks.minimap.chunk_radius": "Chunk radius: %s (3-12)",
+   "screen.mimistweaks.minimap.show_chunk_grid": "Show chunk grid",
+   "screen.mimistweaks.minimap.show_cardinals": "Show cardinal directions"
 }
